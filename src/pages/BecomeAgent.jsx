@@ -952,7 +952,7 @@ const BecomeAgent = () => {
                 <p className="text-red-500 text-xs mt-1">{referralError.message}</p>
               )}
               <p className="text-gray-400 text-xs mt-1">
-                💡 Note: The agent you're referring under must have completed minimum sales requirement
+                   Note: The agent you're referring under must have completed minimum sales requirement
               </p>
             </div>
           </div>

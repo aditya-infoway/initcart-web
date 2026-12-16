@@ -17,6 +17,11 @@ export function NetworkProvider({ children }) {
   useEffect(() => {
     let listener;
 
+
+
+
+
+    
     const init = async () => {
       try {
         const status = await Network.getStatus();

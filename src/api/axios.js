@@ -46,6 +46,17 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+        const code = error.response?.data?.code;
+    if (code === "account_deleted" || code === "session_expired") {
+      logoutUser();
+      return Promise.reject(error);
+    }
+
+    if (error.response?.data?.code === "account_deleted") {
+      logoutUser();
+      return Promise.reject(error);
+    }
+
        
     if (!error.response && (error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED' || error.message === 'Network Error')) {
       window.dispatchEvent(new Event('apiNetworkError'));
@@ -54,6 +65,8 @@ axiosInstance.interceptors.response.use(
 
     const isJWTRequest =
       originalRequest.headers?.Authorization?.startsWith("Bearer");
+
+      
 
     // Only try refresh if JWT was used
     if (
@@ -96,11 +109,10 @@ axiosInstance.interceptors.response.use(
 // LOGOUT FUNCTION
 // =============================
 function logoutUser() {
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
-  localStorage.removeItem("customer_token");
-  localStorage.removeItem("customer_user");
-
+  ["access_token", "refresh_token", "customer_token", "customer_user", "token", "user"].forEach((k) => {
+    localStorage.removeItem(k);
+    sessionStorage.removeItem(k);
+  });
   window.dispatchEvent(new Event("authChanged"));
   window.location.href = "/customer/login";
 }

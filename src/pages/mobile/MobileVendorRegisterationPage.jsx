@@ -369,10 +369,98 @@ const MobileVendorRegistration = () => {
       
     } catch (error) {
       const err = error.response?.data?.errors || error.response?.data || {};
+
+      // ✅ 1. MOBILE NUMBER ALREADY EXISTS (sabse pehle)
+      if (err.phone) {
+        const phoneMsg = Array.isArray(err.phone) ? err.phone[0] : err.phone;
+        await Swal.fire({
+          icon: "error",
+          title: "Mobile Already Registered",
+          text: phoneMsg || "This mobile number is already registered. Please use a different number.",
+          confirmButtonText: "OK",
+          customClass: {
+            popup: 'text-[13px] rounded-2xl',
+            title: 'text-[16px] font-bold',
+            confirmButton: 'text-[13px] px-4 py-2 bg-blue-600 text-white rounded-lg'
+          }
+        });
+        return;
+      }
+
+      // ✅ 2. EMAIL already exists
+      if (err.email) {
+        const emailMsg = Array.isArray(err.email) ? err.email[0] : err.email;
+        await Swal.fire({
+          icon: "error",
+          title: "Email Already Registered",
+          text: emailMsg,
+          confirmButtonText: "OK",
+          customClass: {
+            popup: 'text-[13px] rounded-2xl',
+            title: 'text-[16px] font-bold',
+            confirmButton: 'text-[13px] px-4 py-2 bg-blue-600 text-white rounded-lg'
+          }
+        });
+        return;
+      }
+
+      // ✅ 3. Password mismatch (backend)
+      if (err.confirm_password) {
+        const cpMsg = Array.isArray(err.confirm_password) ? err.confirm_password[0] : err.confirm_password;
+        await Swal.fire({
+          icon: "error",
+          title: "Password Error",
+          text: cpMsg,
+          confirmButtonText: "OK",
+          customClass: {
+            popup: 'text-[13px] rounded-2xl',
+            title: 'text-[16px] font-bold',
+            confirmButton: 'text-[13px] px-4 py-2 bg-blue-600 text-white rounded-lg'
+          }
+        });
+        return;
+      }
+
+      // ✅ 4. Generic message
+      if (err.message) {
+        await Swal.fire({
+          icon: "error",
+          title: "Registration Failed",
+          text: err.message,
+          confirmButtonText: "Try Again",
+          customClass: {
+            popup: 'text-[13px] rounded-2xl',
+            title: 'text-[16px] font-bold',
+            confirmButton: 'text-[13px] px-4 py-2 bg-blue-600 text-white rounded-lg'
+          }
+        });
+        return;
+      }
+
+      // ✅ 5. Koi bhi field error — clean readable
+      const firstKey = Object.keys(err)[0];
+      if (firstKey) {
+        const firstVal = err[firstKey];
+        const msg = Array.isArray(firstVal) ? firstVal[0] : firstVal;
+        await Swal.fire({
+          icon: "error",
+          title: "Validation Error",
+          text: `${firstKey}: ${typeof msg === "string" ? msg : JSON.stringify(msg)}`,
+          confirmButtonText: "OK",
+          customClass: {
+            popup: 'text-[13px] rounded-2xl',
+            title: 'text-[16px] font-bold',
+            confirmButton: 'text-[13px] px-4 py-2 bg-blue-600 text-white rounded-lg'
+          }
+        });
+        return;
+      }
+
+      // ✅ 6. Fallback
       await Swal.fire({
         icon: "error",
         title: "Registration Failed",
-        text: err.email || err.confirm_password || err.message || "Something went wrong. Please check all fields.",
+        text: "Something went wrong. Please check all fields and try again.",
         confirmButtonText: "Try Again",
         customClass: {
           popup: 'text-[13px] rounded-2xl',

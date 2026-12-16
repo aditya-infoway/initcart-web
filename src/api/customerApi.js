@@ -56,6 +56,19 @@ export const customerAPI = {
   },
   
 
+  // account deletion
+  // account deletion
+  deleteAccount: async () => {
+    try {
+      const response = await axiosInstance.post('/ecommerce/customer/delete-account/');
+      return response.data;
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      throw error;
+    }
+  },
+ 
+
   // Change password
   changePassword: async (passwordData) => {
     try {

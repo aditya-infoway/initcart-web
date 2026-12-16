@@ -672,22 +672,12 @@ const options = {
     }
   },
 
+
+
   prefill: {
     name: selectedBillingAddress.full_name,
-    email: selectedBillingAddress.email || "test@example.com",
+    email: selectedBillingAddress.email || "",
     contact: selectedBillingAddress.phone,
-    // 👇 UPI test ID prefill
-    vpa: "success@razorpay",
-  },
-
-  // 👇 YEH KEY HAI - UPI ID input dikhane ke liye
-  config: {
-    display: {
-      hide: [],
-      preferences: {
-        show_default_blocks: true
-      }
-    }
   },
 
   theme: { color: "#3B82F6" },
@@ -879,7 +869,8 @@ const options = {
       return imagePath;
     }
 
-    return `https://api.initcart.com/${imagePath}`;
+    const API_BASE = import.meta.env.VITE_API_URL || "https://api.initcart.com";
+    return `${API_BASE}/${imagePath.replace(/^\//, '')}`;
   };
 
     if (isMobile) {
@@ -1513,7 +1504,6 @@ const options = {
                 if (loyaltyPointsToUse > 0) {
                   const discount = (loyaltyPointsToUse * 0.1).toFixed(2);
                   addToast(`🎉 Applied ${loyaltyPointsToUse} points! You saved ₹${discount}`, "success");
-                  calculateCartSummary(cartItems);
                   setShowLoyaltyInput(false);
                 } else {
                   addToast("Please enter points to apply", "warning");
