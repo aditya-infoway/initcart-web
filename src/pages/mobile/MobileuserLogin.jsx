@@ -65,6 +65,7 @@ const persistAuth = ({ token, user, access, refresh }, rememberMe) => {
   target.setItem("customer_user", JSON.stringify(user));
   if (access) target.setItem("access_token", access);
   if (refresh) target.setItem("refresh_token", refresh);
+  
 };
 
 const clearAuth = () => {
@@ -78,7 +79,7 @@ const MobileUserLogin = () => {
   const [formData, setFormData] = useState({
     username: "",
     password: "",
-    rememberMe: false,
+    rememberMe: true,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

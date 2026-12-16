@@ -216,11 +216,74 @@ export default function VendorRegistration() {
     } catch (error) {
       console.error("Registration Error:", error.response?.data || error);
       const err = error.response?.data?.errors || error.response?.data || {};
-      
+
+      // ✅ 1. MOBILE NUMBER ALREADY EXISTS (sabse pehle)
+      if (err.phone) {
+        const phoneMsg = Array.isArray(err.phone) ? err.phone[0] : err.phone;
+        Swal.fire({
+          icon: "error",
+          title: "Mobile Number Already Registered",
+          text: phoneMsg || "This mobile number is already registered. Please use a different number.",
+          confirmButtonText: "OK",
+        });
+        return;
+      }
+
+      // ✅ 2. EMAIL already exists
+      if (err.email) {
+        const emailMsg = Array.isArray(err.email) ? err.email[0] : err.email;
+        Swal.fire({
+          icon: "error",
+          title: "Email Already Registered",
+          text: emailMsg,
+          confirmButtonText: "OK",
+        });
+        return;
+      }
+
+      // ✅ 3. Password mismatch (backend validation)
+      if (err.confirm_password) {
+        const cpMsg = Array.isArray(err.confirm_password) ? err.confirm_password[0] : err.confirm_password;
+        Swal.fire({
+          icon: "error",
+          title: "Password Error",
+          text: cpMsg,
+          confirmButtonText: "OK",
+        });
+        return;
+      }
+
+      // ✅ 4. Generic message from backend
+      if (err.message) {
+        Swal.fire({
+          icon: "error",
+          title: "Registration Failed",
+          text: err.message,
+          confirmButtonText: "OK",
+        });
+        return;
+      }
+
+      // ✅ 5. Koi bhi field error — clean readable
+      const firstKey = Object.keys(err)[0];
+      if (firstKey) {
+        const firstVal = err[firstKey];
+        const msg = Array.isArray(firstVal) ? firstVal[0] : firstVal;
+        Swal.fire({
+          icon: "error",
+          title: "Validation Error",
+          text: `${firstKey}: ${typeof msg === "string" ? msg : JSON.stringify(msg)}`,
+          confirmButtonText: "OK",
+        });
+        return;
+      }
+
+      // ✅ 6. Fallback
       Swal.fire({
         icon: "error",
         title: "Registration Failed",
-        text: err.email || err.confirm_password || err.message || "Something went wrong. Please check all fields.",
+        text: "Something went wrong. Please check all fields and try again.",
+        confirmButtonText: "OK",
       });
     } finally {
       setLoading(false);

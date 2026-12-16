@@ -265,7 +265,9 @@ const CartPage = () => {
       return sum + (item.item_total || 0);
     }, 0);
     
-    const shippingCharge = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : 50;
+    // TEMP_NO_SHIPPING: baad mein neeche wali line hatao aur upar wali uncomment karo
+     const shippingCharge = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : 50;
+    // const shippingCharge = 0;
     const total = Math.max(0, subtotal + shippingCharge - couponDiscount);
     
     setCartSummary({
@@ -452,7 +454,8 @@ const CartPage = () => {
       return imagePath;
     }
     
-    return `https://api.initcart.com/${imagePath}`;
+    const API_BASE = import.meta.env.VITE_API_URL || "https://api.initcart.com";
+    return `${API_BASE}/${imagePath.replace(/^\//, '')}`;
   };
 
   // Get coupon badge color based on type
@@ -935,7 +938,6 @@ const CartPage = () => {
                         <span className="font-medium">-₹{Number(couponDiscount).toFixed(2)}</span>
                       </div>
                     )}
-
                     {cartSummary.subtotal < FREE_DELIVERY_THRESHOLD && (
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
                         <p className="text-sm text-blue-700 text-center">

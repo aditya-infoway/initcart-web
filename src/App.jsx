@@ -87,6 +87,8 @@ import HotelHome2 from './Services/Hotelhomes.jsx';
 import QRPublicPage from './pages/QRPublicPage.jsx';
 import { NetworkProvider } from './context/NetworkContext';
 import NetworkErrorScreen from './components/NetworkErrorScreen.jsx';
+import StartupAuthRedirect from './components/StartupAuthRedirect.jsx'; 
+
 
 
 function App() {
@@ -132,6 +134,7 @@ function App() {
       <ToastProvider>
       <NetworkProvider>          {/* 👈 ADD */}
       <NetworkErrorScreen />
+       <StartupAuthRedirect />
         <Routes>
           {/* E-commerce pages */}
           <Route element={<EcomLayout />}>

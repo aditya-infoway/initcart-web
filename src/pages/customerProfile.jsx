@@ -3,7 +3,7 @@ import {
   User, Mail, Phone, MapPin, ShoppingBag, CreditCard, Award,
   TrendingUp, Calendar, X, AlertCircle, CheckCircle, Briefcase,
   Target, Loader, FileText, Camera, IdCard, Building, Store,
-  Copy, Share2, Lock, ChevronRight, RefreshCw
+  Copy, Share2, Lock, ChevronRight, RefreshCw, Trash2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { customerAPI } from '../api/customerApi';
@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import MobileCustomerProfile from './mobile/MobileCustomerProfile';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
-const ProgressBar = ({ pct, color = 'indigo' }) => {
+const ProgressBar = ({ pct, color = 'indigo' }) => {  
   const colors = {
     indigo: 'from-indigo-500 to-blue-500',
     blue: 'from-blue-400 to-blue-500',
@@ -152,6 +152,9 @@ const CustomerProfile = () => {
   const [changingPwd, setChangingPwd] = useState(false);
   const [previewImages, setPreviewImages] = useState({ passport_photo: null, id_proof: null });
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+const [deleting, setDeleting] = useState(false);
+
   const [agentForm, setAgentForm] = useState({
     agent_type: 'normal',
     society_or_business_name: '',
@@ -253,6 +256,23 @@ const CustomerProfile = () => {
       setChangingPwd(false);
     }
   };
+
+  const handleDeleteAccount = async () => {
+  try {
+    setDeleting(true);
+    const res = await customerAPI.deleteAccount();
+    if (res.success) {
+      toast.success('Your account has been deleted');
+      setShowDeleteModal(false);
+      await logout();
+      navigate('/');
+    }
+  } catch (e) {
+    toast.error(e.response?.data?.message || 'Failed to delete account');
+  } finally {
+    setDeleting(false);
+  }
+};
 
   if (isMobile) {
   return <MobileCustomerProfile />;
@@ -366,6 +386,11 @@ const CustomerProfile = () => {
                   className="w-full px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
                   Logout
                 </button>
+
+                <button onClick={() => setShowDeleteModal(true)}
+  className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-red-700 border border-red-200 rounded-lg hover:bg-red-50 transition-colors">
+  <Trash2 className="h-4 w-4" /> Delete Account
+</button>
               </div>
             </div>
 
@@ -704,6 +729,42 @@ const CustomerProfile = () => {
           </div>
         </div>
       )}
+
+      {showDeleteModal && (
+  <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="bg-white rounded-2xl max-w-sm w-full shadow-2xl">
+      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <h2 className="text-lg font-bold text-red-600 flex items-center gap-2">
+          <Trash2 className="h-5 w-5" /> Delete Account
+        </h2>
+        <button onClick={() => !deleting && setShowDeleteModal(false)}>
+          <X className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+        </button>
+      </div>
+ 
+      <div className="p-6 space-y-4">
+        <p className="text-sm text-gray-700">
+          Are you sure you want to delete your account? Your personal details will be
+          removed and you will no longer be able to log in with these credentials.
+        </p>
+        <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">
+          You can delete your account only after all your orders are delivered and paid.
+        </div>
+ 
+        <div className="flex gap-3 pt-2">
+          <button type="button" onClick={() => setShowDeleteModal(false)} disabled={deleting}
+            className="flex-1 py-2 text-sm text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 disabled:opacity-50">
+            Cancel
+          </button>
+          <button type="button" onClick={handleDeleteAccount} disabled={deleting}
+            className="flex-1 py-2 text-sm text-white bg-red-600 rounded-xl hover:bg-red-700 disabled:opacity-50 flex items-center justify-center gap-2">
+            {deleting ? <><Loader className="h-4 w-4 animate-spin" /> Deleting…</> : 'Yes, Delete'}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 };

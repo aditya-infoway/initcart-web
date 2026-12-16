@@ -9,3 +9,4 @@ export default defineConfig({
     host: true,        // optional: allow LAN access if needed
   },
 })
+  

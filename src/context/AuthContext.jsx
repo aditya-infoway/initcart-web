@@ -61,14 +61,13 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  const clearAuthData = () => {
-
-    localStorage.removeItem('customer_token');
-    localStorage.removeItem('customer_user');
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setUser(null);
-  };
+const clearAuthData = () => {
+  ["customer_token", "customer_user", "token", "user", "access_token", "refresh_token"].forEach((k) => {
+    localStorage.removeItem(k);
+    sessionStorage.removeItem(k);
+  });
+  setUser(null);
+};
 
   const login = (userData, token) => {
 
@@ -127,6 +126,51 @@ export const AuthProvider = ({ children }) => {
     }
     return false;
   }, []);
+
+  useEffect(() => {
+  if (!user) return;
+  const check = () => { axiosInstance.get('/ecommerce/customer/profile/').catch(() => {}); };
+  const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+  document.addEventListener('visibilitychange', onVisible);
+
+  let appListener;
+  import('@capacitor/app').then(({ App }) => {
+    App.addListener('appStateChange', ({ isActive }) => { if (isActive) check(); })
+      .then((h) => { appListener = h; });
+  }).catch(() => {});
+
+  return () => {
+    document.removeEventListener('visibilitychange', onVisible);
+    appListener?.remove();
+  };
+}, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const check = () => {
+      axiosInstance.get('/ecommerce/customer/profile/').catch(() => {});
+      // 401 + session_expired/account_deleted aaya to axios.js khud logout kara dega
+    };
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') check();
+    }, 30000);
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', onVisible);
+
+    let appListener;
+    import('@capacitor/app').then(({ App }) => {
+      App.addListener('appStateChange', ({ isActive }) => { if (isActive) check(); })
+        .then((h) => { appListener = h; });
+    }).catch(() => {});
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      appListener?.remove();
+    };
+  }, [user]);
 
   const value = {
     user,
